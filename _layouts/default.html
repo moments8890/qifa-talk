@@ -105,6 +105,7 @@
       {% assign auto_image = "/assets/images/" | append: img_num | append: ".jpg" %}
     {% endif %}
     {% assign display_image = page.image | default: auto_image %}
+    {% if page.has_poster == false %}{% assign display_image = nil %}{% endif %}
     {% if display_image %}
     <div class="event-layout">
       <div class="event-text-col prose">{{ content }}</div>

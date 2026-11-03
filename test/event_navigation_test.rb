@@ -21,7 +21,11 @@ checked = 0
       abort "Missing neighboring title on #{url}" unless CGI.unescapeHTML(event).include?(title)
     end
     label = list_path.start_with?('en/') ? 'Event Navigation' : '活动导航'
-    abort "Wrong navigation language on #{url}" unless event.include?("aria-label=\"#{label}\"")
+    if previous || following
+      abort "Wrong navigation language on #{url}" unless event.include?("aria-label=\"#{label}\"")
+    else
+      abort "Singleton event must not have empty navigation on #{url}" if event.include?('class="event-navigation')
+    end
     checked += 1
   end
 end

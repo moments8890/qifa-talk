@@ -21,6 +21,7 @@ export function renderEvent(event) {
     `event_time: ${yamlString(event.dateDisplay)}`,
     `location: ${yamlString(event.location)}`,
     `event_type: ${yamlString(event.type)}`,
+    `has_poster: ${Boolean(event.posterUrl)}`,
     ...(event.host ? [`host: ${yamlString(event.host)}`] : []),
     ...(event.description
       ? [`description: ${yamlString(event.description.slice(0, 240))}`]

@@ -240,12 +240,16 @@ test('fails closed when extraction returns too few numbered events', () => {
   );
 });
 
-test('fails closed when the extracted event sequence has a gap', () => {
-  assert.throws(
-    () => normalizeEvents([
-      { number: 1, title: 'A', date: '10/1/2026' },
-      { number: 3, title: 'C', date: '10/3/2026' },
-    ], { asOf: '2026-10-03', minimumCount: 2 }),
-    /missing event number 002/,
-  );
+test('allows reserved gaps in future Notion event numbers', () => {
+  const events = normalizeEvents([
+    ...Array.from({ length: 69 }, (_, index) => ({
+      number: index + 1, title: `Event ${index + 1}`, date: '11/1/2026',
+    })),
+    { number: 71, title: 'Life as a Game', date: '12/26/2026' },
+    { number: 73, title: 'Life Coaching', date: '1/9/2027' },
+  ], { asOf: '2026-11-03', minimumCount: 69 });
+  assert.equal(events.length, 71);
+  assert.equal(events.find((event) => event.number === 62).status, 'past');
+  assert.deepEqual(events.slice(-2).map((event) => event.number), [71, 73]);
+  assert.ok(events.slice(-2).every((event) => event.status === 'upcoming'));
 });

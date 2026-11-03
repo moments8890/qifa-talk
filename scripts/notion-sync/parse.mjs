@@ -158,15 +158,7 @@ export function normalizeEvents(events, { asOf, minimumCount }) {
     .map((event) => ({ ...event, status: classifyEvent(event.date, asOf) }))
     .sort((a, b) => a.number - b.number);
 
-  const numbers = new Set(normalized.map((event) => event.number));
-  const maximum = normalized.at(-1)?.number || 0;
-  for (let number = 1; number <= maximum; number += 1) {
-    if (!numbers.has(number)) {
-      throw new Error(
-        `missing event number ${String(number).padStart(3, '0')}`,
-      );
-    }
-  }
-
+  // Notion reserves numbers for unpublished future slots. Existing published
+  // events are protected by the file writer's preflight removal check instead.
   return normalized;
 }

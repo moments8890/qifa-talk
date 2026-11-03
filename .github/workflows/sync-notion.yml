@@ -58,6 +58,11 @@ jobs:
       - name: Build Jekyll site
         run: bundle exec jekyll build
 
+      - name: Verify refreshed event lists
+        run: |
+          bundle exec ruby test/upcoming_freshness_test.rb
+          bundle exec ruby test/event_navigation_test.rb
+
       - name: Commit synchronized events
         run: |
           git config user.name "github-actions[bot]"

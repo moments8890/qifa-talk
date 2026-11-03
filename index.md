@@ -95,10 +95,12 @@ permalink: /
         {% endif %}
       </div>
     </div>
+    {% unless event.has_poster == false %}
     {% assign img_num = event.nav_order | prepend: "00" | slice: -3, 3 %}
     <img src="{{ '/assets/images/' | append: img_num | append: '.jpg' | locale_url }}" alt="{{ event.title }}"
          onerror="this.style.display='none'"
          class="event-card-img">
+    {% endunless %}
   </div>
 </div>
 {% endif %}

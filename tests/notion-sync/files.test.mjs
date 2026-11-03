@@ -124,6 +124,23 @@ test('adopts existing numbered files only when explicitly enabled', async () => 
   assert.equal(await readFile(target, 'utf8'), 'notion_sync_managed: true\nnew\n');
 });
 
+test('a numbering gap cannot remove a published historical event or partially write updates', async () => {
+  const root = await fixtureRoot();
+  const historical = path.join(root, 'qifa-talk/past/002.md');
+  await writeFile(historical, 'notion_sync_managed: true\nhistorical event\n');
+  const desired = buildDesiredFiles([
+    { number: 1, status: 'past', markdown: 'notion_sync_managed: true\nfirst\n' },
+    { number: 3, status: 'upcoming', markdown: 'notion_sync_managed: true\nthird\n' },
+  ]);
+  await assert.rejects(
+    applyEventFiles(root, desired, { write: true }),
+    /refusing to remove managed event 002/u,
+  );
+  assert.match(await readFile(historical, 'utf8'), /historical event/u);
+  await assert.rejects(access(path.join(root, 'qifa-talk/past/001.md')));
+  await assert.rejects(access(path.join(root, 'qifa-talk/upcoming/003.md')));
+});
+
 test('verifies a write is idempotent without refetching the source', async () => {
   const root = await fixtureRoot();
   const desired = new Map([

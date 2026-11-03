@@ -97,34 +97,19 @@ test('never requests a disallowed redirect target', async () => {
   ]);
 });
 
-test('fails closed when any event has no poster', async () => {
-  await assert.rejects(
-    downloadPosters([{ number: 7, title: 'Missing', posterUrl: '' }]),
-    /event 007 has no Notion poster/u,
-  );
+test('publishes text-only events without blocking poster downloads for other events', async () => {
+  const posters = await downloadPosters([
+    { number: 70, title: 'New event without artwork', posterUrl: '' },
+    { number: 71, posterUrl: 'https://zhz1208.notion.site/image/poster.png' },
+  ], { fetchImpl: async () => imageResponse() });
+  assert.deepEqual(posters.map((poster) => poster.path), ['assets/images/071.jpg']);
 });
 
-test('allows verified historical gaps and the renumbered placeholder block', async () => {
-  for (const number of [1, 2, 3, 4, 38, 48]) {
-    await assert.doesNotReject(
-      downloadPosters([{ number, title: 'Verified gap', posterUrl: '' }]),
-    );
-  }
-
-  for (const number of [66, 67]) {
-    await assert.doesNotReject(downloadPosters([{
-      number,
-      sourceBlockId: '3c826081-2fe7-80b7-8d88-c490ba1bfb32',
-      posterUrl: '',
-    }]));
-  }
-
-  for (const number of [5, 37, 39, 47, 49, 65, 66, 67]) {
-    await assert.rejects(
-      downloadPosters([{ number, title: 'Not exempt', posterUrl: '' }]),
-      new RegExp(`event ${String(number).padStart(3, '0')} has no Notion poster`, 'u'),
-    );
-  }
+test('missing artwork never bypasses validation of a supplied poster URL', async () => {
+  await assert.rejects(downloadPosters([
+    { number: 70, posterUrl: '' },
+    { number: 71, posterUrl: 'https://example.com/untrusted.png' },
+  ]), /unsupported Notion poster URL/u);
 });
 
 test('builds desired poster files from downloaded assets', () => {

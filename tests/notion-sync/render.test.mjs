@@ -44,3 +44,8 @@ test('renders past events under the past parent', () => {
   const markdown = renderEvent({ ...event, status: 'past' });
   assert.match(markdown, /parent: "往期活动"/u);
 });
+
+test('marks absent posters so templates cannot reuse an old numbered image', () => {
+  assert.match(renderEvent({ ...event, posterUrl: '' }), /has_poster: false/u);
+  assert.match(renderEvent({ ...event, posterUrl: 'https://zhz1208.notion.site/image/poster.png' }), /has_poster: true/u);
+});
