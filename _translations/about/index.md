@@ -16,7 +16,7 @@ We believe meaningful conversations help us see a wider world.
 |------|---------|
 | Legal name | QIFA TALK |
 | Organization type | IRS-recognized 501(c)(3) charitable organization; Washington State nonprofit corporation |
-| UBI / Charity ID | **606 023 490** |
+| Washington State UBI | **606 023 490** |
 | Physical street address | **9029 NE 134th St, Kirkland, WA 98034-1832, USA** |
 
 QIFA TALK was incorporated in Washington State on December 30, 2025. Its charitable and educational purpose is to promote public education and civic engagement through structured discussions, debates, and community dialogue.

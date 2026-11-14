@@ -4,13 +4,15 @@ ABOUT_EN = File.read('_translations/about/index.md')
 LAYOUTS = %w[default home].to_h { |name| [name, File.read("_layouts/#{name}.html")] }
 
 [FOOTER, ABOUT_ZH, ABOUT_EN].each do |source|
-  abort 'Official UBI / Charity ID is missing' unless source.include?('606 023 490')
+  abort 'Official Washington State UBI is missing' unless source.include?('606 023 490')
   abort 'Physical street address is missing' unless source.include?('9029 NE 134th St')
 end
 
 abort 'Chinese About page must identify the legal name' unless ABOUT_ZH.include?('法定名称 | QIFA TALK')
 abort 'English About page must identify the legal name' unless ABOUT_EN.include?('Legal name | QIFA TALK')
 abort 'Footer must identify 501(c)(3) status' unless FOOTER.include?('501(c)(3)')
+abort 'Footer must not mislabel the UBI as a Charity ID' if FOOTER.include?('Charity ID')
+abort 'English About page must label the number as a Washington State UBI' unless ABOUT_EN.include?('Washington State UBI')
 
 LAYOUTS.each do |name, source|
   abort "#{name} layout must expose nonprofit details in the shared footer" unless source.include?('{% include site-brand-footer.html %}')
