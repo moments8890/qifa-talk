@@ -1,0 +1,19 @@
+FOOTER = File.read('_includes/site-brand-footer.html')
+ABOUT_ZH = File.read('about.md')
+ABOUT_EN = File.read('_translations/about/index.md')
+LAYOUTS = %w[default home].to_h { |name| [name, File.read("_layouts/#{name}.html")] }
+
+[FOOTER, ABOUT_ZH, ABOUT_EN].each do |source|
+  abort 'Official UBI / Charity ID is missing' unless source.include?('606 023 490')
+  abort 'Physical street address is missing' unless source.include?('9029 NE 134th St')
+end
+
+abort 'Chinese About page must identify the legal name' unless ABOUT_ZH.include?('法定名称 | QIFA TALK')
+abort 'English About page must identify the legal name' unless ABOUT_EN.include?('Legal name | QIFA TALK')
+abort 'Footer must identify 501(c)(3) status' unless FOOTER.include?('501(c)(3)')
+
+LAYOUTS.each do |name, source|
+  abort "#{name} layout must expose nonprofit details in the shared footer" unless source.include?('{% include site-brand-footer.html %}')
+end
+
+puts 'PASS: nonprofit registration details are visible site-wide and on both About pages'
