@@ -41,6 +41,7 @@ function calendarKey(value) {
 }
 
 export function parseEventBlock(raw, overrides = {}) {
+  if (overrides.sourceBlocks?.[raw.blockId]?.ignore) return null;
   const heading = parseHeading(raw.heading, overrides);
   if (!heading) return null;
   const posterUrls = Array.from(new Set((raw.images || [])

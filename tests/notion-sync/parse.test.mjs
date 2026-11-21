@@ -80,6 +80,23 @@ test('ignores unnumbered candidates', () => {
   assert.equal(parseHeading('0XX. 在水下呼吸'), null);
 });
 
+test('ignores an explicitly superseded Notion source block', () => {
+  const raw = {
+    blockId: 'stale-block',
+    heading: '073. Life Coach 大揭秘',
+    text: '073. Life Coach 大揭秘\n时间：1/9/2027\n地点：Bellevue Library',
+    links: [],
+    images: [],
+  };
+  const overrides = {
+    sourceBlocks: {
+      'stale-block': { ignore: true, reason: 'Superseded duplicate' },
+    },
+  };
+
+  assert.equal(parseEventBlock(raw, overrides), null);
+});
+
 test('applies the October 14 source numbering without collisions or gaps', () => {
   const overrides = JSON.parse(readFileSync(
     new URL('../../scripts/notion-sync/overrides.json', import.meta.url),

@@ -1,4 +1,10 @@
 {
+  "sourceBlocks": {
+    "40526081-2fe7-8026-9745-c3d465f012cf": {
+      "ignore": true,
+      "reason": "Superseded duplicate of event 073. The active Notion block reschedules Life Coach 大揭秘 from January 9 to January 30, 2027."
+    }
+  },
   "066. Life Coach 大揭秘": {
     "eventNumber": 68,
     "reason": "Notion now numbers events through 067; continue the chronological sequence for the remaining duplicate headings."
