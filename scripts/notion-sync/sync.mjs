@@ -52,14 +52,20 @@ try {
   );
   throw error;
 }
+const posters = await downloadPosters(events);
+const posterFiles = buildDesiredPosterFiles(posters);
 const renderedEvents = events.map((event) => ({
   ...event,
-  markdown: renderEvent(event),
+  markdown: renderEvent({
+    ...event,
+    posterUrl: posterFiles.has(`assets/images/${String(event.number).padStart(3, '0')}.jpg`)
+      ? event.posterUrl
+      : '',
+  }),
 }));
-const posters = await downloadPosters(events);
 const desired = new Map([
   ...buildDesiredFiles(renderedEvents),
-  ...buildDesiredPosterFiles(posters),
+  ...posterFiles,
 ]);
 const changes = await applyEventFiles(root, desired, {
   write: options.write,

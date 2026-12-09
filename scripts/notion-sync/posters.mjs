@@ -2,6 +2,7 @@ import sharp from 'sharp';
 import { retryAsync } from './extract.mjs';
 
 const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
+class PosterServerError extends Error {}
 const NOTION_IMAGE_HOSTS = new Set([
   'zhz1208.notion.site',
   'www.notion.so',
@@ -82,7 +83,8 @@ export async function downloadPoster(
   const sourceUrl = assertAllowedPosterUrl(event.posterUrl);
   const response = await fetchPoster(sourceUrl, fetchImpl);
   if (!response.ok) {
-    throw new Error(
+    const ErrorType = response.status >= 500 ? PosterServerError : Error;
+    throw new ErrorType(
       `poster for event ${String(event.number).padStart(3, '0')} responded with HTTP ${response.status}`,
     );
   }
@@ -128,10 +130,15 @@ export async function downloadPosters(
     while (nextIndex < downloadableEvents.length) {
       const index = nextIndex;
       nextIndex += 1;
-      results[index] = await retryAsync(
-        () => downloadPoster(downloadableEvents[index], { fetchImpl }),
-        { attempts: 3, delayMs: 2_000 },
-      );
+      try {
+        results[index] = await retryAsync(
+          () => downloadPoster(downloadableEvents[index], { fetchImpl }),
+          { attempts: 3, delayMs: 2_000 },
+        );
+      } catch (error) {
+        if (!(error instanceof PosterServerError)) throw error;
+        console.warn(`${error.message}; publishing text only`);
+      }
     }
   }
 
@@ -140,7 +147,7 @@ export async function downloadPosters(
     Math.min(concurrency, downloadableEvents.length),
   );
   await Promise.all(Array.from({ length: workerCount }, () => worker()));
-  return results;
+  return results.filter(Boolean);
 }
 
 export function buildDesiredPosterFiles(posters) {
