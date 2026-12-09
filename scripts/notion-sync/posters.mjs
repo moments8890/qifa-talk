@@ -83,7 +83,9 @@ export async function downloadPoster(
   const sourceUrl = assertAllowedPosterUrl(event.posterUrl);
   const response = await fetchPoster(sourceUrl, fetchImpl);
   if (!response.ok) {
-    const ErrorType = response.status >= 500 ? PosterServerError : Error;
+    const ErrorType = response.status === 429 || response.status >= 500
+      ? PosterServerError
+      : Error;
     throw new ErrorType(
       `poster for event ${String(event.number).padStart(3, '0')} responded with HTTP ${response.status}`,
     );
