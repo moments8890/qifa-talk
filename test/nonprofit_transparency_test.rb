@@ -6,7 +6,7 @@ LAYOUTS = %w[default home].to_h { |name| [name, File.read("_layouts/#{name}.html
 [FOOTER, ABOUT_ZH, ABOUT_EN].each do |source|
   abort 'Federal EIN / Charity ID is missing' unless source.include?('41-3373140')
   abort 'Official Washington State UBI is missing' unless source.include?('606 023 490')
-  abort 'Physical street address is missing' unless source.include?('9029 NE 134th St')
+  abort 'Remove postal addresses from the public registration details' if source.match?(/<address\b|实体地址|physical (?:street )?address|\bWA\s+\d{5}\b/i)
 end
 
 abort 'Chinese About page must identify the legal name' unless ABOUT_ZH.include?('法定名称 | QIFA TALK')
