@@ -1,0 +1,13 @@
+<section id="donate" aria-labelledby="donation-title" class="my-8 scroll-mt-20 flex flex-col sm:flex-row items-center gap-5 rounded-2xl border border-indigo-100 bg-indigo-50 p-6 text-center sm:text-left">
+  <div class="flex-1">
+    <h2 id="donation-title" class="!m-0 !border-0 !p-0 !text-xl font-bold text-indigo-800">{{ '支持启发说' | localize }}</h2>
+    <p class="!mt-2 !mb-4 text-sm leading-relaxed text-gray-700">{{ '你的捐款能帮助我们继续在西雅图举办中文讨论和辩论活动。' | localize }}</p>
+    <a href="{{ site.donation_url }}" class="inline-flex items-center gap-2 rounded-full bg-indigo-600 px-5 py-3 text-sm font-semibold !text-white !no-underline hover:bg-indigo-700">
+      {{ '通过 Zeffy 捐款' | localize }} <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+  <figure class="shrink-0 text-center">
+    <img src="{{ '/assets/images/zeffy-donation.png' | relative_url }}" width="147" height="147" class="!m-0 rounded-lg !shadow-none" alt="{{ '启发说 Zeffy 捐款二维码' | localize }}" loading="lazy">
+    <figcaption class="mt-1 text-xs text-gray-600">{{ '扫码捐款' | localize }}</figcaption>
+  </figure>
+</section>

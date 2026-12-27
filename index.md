@@ -180,6 +180,8 @@ permalink: /
   </div>
 </div>
 
+{% include donation.html %}
+
 <div class="section-header"><div class="section-header-line"></div><div class="section-header-text">🔗 快速导航</div><div class="section-header-line"></div></div>
 
 <div class="grid-2">

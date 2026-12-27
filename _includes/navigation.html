@@ -17,6 +17,7 @@
             </div>
           </div>
         </div>
+        <a href="{{ site.donation_url }}" class="font-semibold text-indigo-700 hover:text-indigo-900">{{ '捐款' | localize }} <span aria-hidden="true">↗</span></a>
         <a href="{{ '/join/' | locale_url }}" class="bg-indigo-600 text-white px-3 py-1 rounded-full font-semibold hover:bg-indigo-700">{{ '如何加入' | localize }}</a>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -34,6 +35,7 @@
       {% assign routes = '/,/upcoming/,/past/,/about/,/timer/,/handsup/,/join/' | split: ',' %}
       {% assign labels = '首页,即将开始,往期活动,关于我们,计时器,举手队列,如何加入' | split: ',' %}
       {% for route in routes %}<a href="{{ route | locale_url }}" class="block px-3 py-2 rounded-md text-gray-600 hover:bg-gray-100">{{ labels[forloop.index0] | localize }}</a>{% endfor %}
+      <a href="{{ site.donation_url }}" class="block px-3 py-2 rounded-md font-semibold text-indigo-700 hover:bg-indigo-50">{{ '捐款' | localize }} <span aria-hidden="true">↗</span></a>
     </div>
   </div>
 </nav>

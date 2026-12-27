@@ -1,6 +1,9 @@
 url: "https://qifatalk.org"
 baseurl: ""
 
+# Keep assets/images/zeffy-donation.png in sync with this URL.
+donation_url: "https://www.zeffy.com/en-US/donation-form/donate-to-make-qifa-tallk-better"
+
 title: 西雅图 · 启发说
 description: 启发思维，共话未来 — 西雅图华人辩论与讨论社群
 

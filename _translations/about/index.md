@@ -22,6 +22,8 @@ We believe meaningful conversations help us see a wider world.
 
 QIFA TALK was incorporated in Washington State on December 30, 2025. Its charitable and educational purpose is to promote public education and civic engagement through structured discussions, debates, and community dialogue.
 
+{% include donation.html %}
+
 ## Our Values
 
 * **Openness**: Welcome people from different backgrounds and with different views.

@@ -30,6 +30,8 @@ permalink: /about/
 
 QIFA TALK 于 2025 年 12 月 30 日在华盛顿州登记成立。机构宗旨是通过结构化讨论、辩论及社区对话，推动公众教育和公民参与。
 
+{% include donation.html %}
+
 ---
 
 ## 🌱 我们的价值观
