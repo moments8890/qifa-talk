@@ -213,9 +213,30 @@ document.addEventListener('change',ev=>{
  if(ev.target.matches('.event-calendar select'))changeCalendarMonth(ev.target.value,'.event-calendar select')
 })
 
-function drawShelf(append=false){
+// Keep the cards above the fold mounted. Replacing them can reset the scroll
+// offset while their posters load, especially on a long mobile list.
+function appendCards(grid,events,button,keyboard){
+ const top=window.scrollY
+ const start=grid.childElementCount
+ grid.insertAdjacentHTML('beforeend',events.map(eventCard).join(''))
+ hydrate(grid)
+ if(keyboard)grid.children[start]?.focus({preventScroll:true})
+ else if(document.activeElement===button)button.blur()
+ if(window.scrollY!==top)window.scrollTo({top,behavior:'instant'})
+}
+
+function moreIssues(button,keyboard){
+ const {visible}=calendarResults(matchingIssues(),archiveDates)
+ const grid=$('#covers .covergrid')
+ const start=grid.childElementCount
+ limit=Math.min(start+archivePage,visible.length)
+ appendCards(grid,visible.slice(start,limit),button,keyboard)
+ if(limit===visible.length)button.closest('.tail').remove()
+}
+
+function drawShelf(keepPosition=false){
  const list=$('#covers')
- if(!append && list.getBoundingClientRect().top<0)$('#archive').scrollIntoView({block:'start'})
+ if(!keepPosition && list.getBoundingClientRect().top<0)$('#archive').scrollIntoView({block:'start'})
  const filterMenu=$('.filter-open')
  filterMenu.textContent=theme!=='all'?kinds[theme][en]:sort==='newest'?t('最近举办','Latest'):t('筛选','Filters')
  const hits=matchingIssues()
@@ -307,27 +328,35 @@ function tentativeMonth(e){
 }
 
 const agendaLimit=3
-function drawSchedule(expanded=false){
+function drawSchedule(){
  if(!scheduleEvents.length)return
  const {visible,chip}=calendarResults(scheduleEvents,upcomingDates)
  const grid=$('#agenda-covers')
  const toggle=$('[data-do="toggle-agenda"]')
  const canExpand=!upcomingDates.period&&visible.length>agendaLimit
  $('.date-filter').innerHTML=chip
- const cards=canExpand&&!expanded?visible.slice(0,agendaLimit):visible
+ const cards=canExpand?visible.slice(0,agendaLimit):visible
  grid.innerHTML=cards.map(eventCard).join('')
  hydrate(grid)
  toggle.hidden=!canExpand
- toggle.setAttribute('aria-expanded',String(expanded))
- toggle.textContent=expanded?t('收起 ↑','Show less ↑'):t('展开更多 ↓','Show more ↓')
+ setAgendaToggle(toggle,false)
  renderCalendar(scheduleEvents)
 }
 
-function toggleAgenda(button){
+function setAgendaToggle(button,expanded){
+ button.setAttribute('aria-expanded',String(expanded))
+ button.textContent=expanded?t('收起 ↑','Show less ↑'):t('展开更多 ↓','Show more ↓')
+}
+
+function toggleAgenda(button,keyboard){
+ const grid=$('#agenda-covers')
  const expand=button.getAttribute('aria-expanded')!=='true'
- drawSchedule(expand)
- if(expand)$('#agenda-covers').children[agendaLimit].focus({preventScroll:true})
- else button.scrollIntoView({block:'nearest'})
+ if(expand)appendCards(grid,scheduleEvents.slice(agendaLimit),button,keyboard)
+ else{
+  while(grid.childElementCount>agendaLimit)grid.lastElementChild.remove()
+  button.scrollIntoView({block:'nearest'})
+ }
+ setAgendaToggle(button,expand)
 }
 
 function frontAction(id,key){
@@ -340,19 +369,14 @@ function frontAction(id,key){
    <p class="registration-info">QIFA TALK · 501(c)(3) · EIN 41-3373140</p>`,'community-modal');
   return true;
  }
- if(!['filter','pick','newest','reset','more'].includes(id))return false;
- if(id==='more')limit+=archivePage;
- else limit=archivePage;
+ if(!['filter','pick','newest','reset'].includes(id))return false;
+ limit=archivePage;
  if(id==='filter'||id==='reset'){archiveDates.period='';archiveDates.month=''}
  if(id==='filter')theme=key;
  if(id==='pick'||id==='newest')sort=id;
  if(id==='reset'){theme='all';query='';$('#search').value=''}
  document.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.do==='filter:'+theme)));
- drawShelf(id==='more');
- if(id==='more'){
-  const next=document.querySelectorAll('.volume')[limit-archivePage];
-  if(next)next.focus({preventScroll:true});
- }
+ drawShelf();
  return true;
 }
 
@@ -767,7 +791,8 @@ document.addEventListener('click',ev=>{
  const [id,key]=button.dataset.do.split(':')
  if($('.event-shelf')&&calendarAction(id,key))return
  if(id==='toggle-filters')return button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'))
- if(id==='toggle-agenda')return toggleAgenda(button)
+ if(id==='more')return moreIssues(button,ev.detail===0)
+ if(id==='toggle-agenda')return toggleAgenda(button,ev.detail===0)
  if(frontAction(id,key))return
  if(id==='close')pane.close();
  else if(id==='zoom'){

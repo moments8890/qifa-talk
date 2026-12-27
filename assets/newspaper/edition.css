@@ -1100,6 +1100,8 @@ html[lang=en] .community-name{font:700 clamp(13px,1.15vw,17px)/1.4 Georgia;lette
 .volume:hover .plate{outline:1px solid var(--red);outline-offset:2px}
 .tail{flex-direction:column;gap:6px;text-align:center}
 .tail:empty{display:none}
+/* Loading cards moves these controls and the footer, not the reading position. */
+.event-shelf .tail,.sheet:has(.event-shelf) footer{overflow-anchor:none}
 @media(min-height:750px){
  #archive .shelfhead{position:sticky;top:12px}
 }
