@@ -5,7 +5,7 @@ module QifaTalk
   class Newspaper < Jekyll::Generator
     priority :lowest
 
-    SECTIONS = { '/' => 'top', '/past/' => 'past', '/upcoming/' => 'upcoming', '/about/' => 'about' }.freeze
+    SECTIONS = { '/' => 'top', '/past/' => 'past', '/upcoming/' => 'upcoming', '/about/' => 'about', '/join/' => 'about' }.freeze
     FILMS = { 'F001' => 'All Quiet on the Western Front', 'F002' => 'Revolutionary Road' }.freeze
 
     def generate(site)
@@ -13,21 +13,42 @@ module QifaTalk
       @site = site
       @routes = SECTIONS.dup
       records = site.pages.filter_map do |page|
-        next unless page.data['lang'] == 'zh' && page.data['event_date']
+        next unless page.data['lang'] == 'zh' && (page.data['event_date'] || page.data['event_month'])
         next unless page.url.start_with?('/qifa-talk/past/', '/qifa-talk/upcoming/')
         event(page)
       end
       raise 'Duplicate event identifier' unless records.map { |e| e[:id] }.uniq.size == records.size
 
-      site.data['newspaper'] = records.sort_by { |e| [e[:date], e[:id]] }.reverse
+      site.data['newspaper'] = records.sort_by { |e| [e[:date] || e[:month], e[:id]] }.reverse
       site.pages.each do |page|
         key = @routes[page.data['chinese_url']]
         page.data['newspaper'] = key if key
+      end
+      # Preserve the old Game of Life bookmark until a real archive page occupies it.
+      previous = '/qifa-talk/past/071.html'
+      game = records.find { |entry| entry[:name].first == '游戏人间' }
+      return if !game || @routes.key?(previous)
+
+      ['', '/en'].each do |locale|
+        url = "#{site.baseurl}#{locale}#{game[:route]}"
+        redirect = Jekyll::PageWithoutAFile.new(site, site.source, "#{locale}/qifa-talk/past".delete_prefix('/'), '071.html')
+        redirect.content = %(<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=#{url}"><a href="#{url}">#{locale.empty? ? '游戏人间' : 'Life as a Game'}</a>)
+        site.pages << redirect
       end
     end
 
     def pair(text)
       [text.to_s, @translator.translate(text)]
+    end
+
+    def hours(text)
+      match = text.to_s.match(%r{^\d+/\d+/\d+[^\d]*(\d{1,2}(?::\d{2})?)\s*[-–]\s*(\d{1,2}(?::\d{2})?)\s*(am|pm)?}i)
+      return '' unless match
+      match.captures.first(2).map do |clock|
+        hour, minute = clock.split(':').map(&:to_i)
+        hour = hour % 12 + (match[3].downcase == 'pm' ? 12 : 0) if match[3]
+        format('%02d:%02d', hour, minute || 0)
+      end.join('–')
     end
 
     def event(page)
@@ -56,7 +77,16 @@ module QifaTalk
         lines << caption unless row
         { row: row || lines.size - 1, href: href }
       end
-      { id: id, name: name, date: Date.strptime(fields['event_date'], '%m/%d/%Y').iso8601,
+      date = Date.strptime(fields['event_date'], '%m/%d/%Y').iso8601 if fields['event_date']
+      month = fields['event_month'] unless date
+      if month
+        Date.iso8601("#{month}-01")
+        note = ['具体日期待确认，请以微信群通知为准。', 'Date to be confirmed. Check WeChat for updates.']
+      elsif fields['poster_outdated']
+        note = ['海报信息已过期，请以群通知为准。', 'The poster is out of date. Check WeChat for updates.']
+      end
+      hour = month ? fields['event_time'].to_s[/\d{1,2}:\d{2}–\d{1,2}:\d{2}/].to_s : hours(fields['event_time'])
+      { id: id, name: name, date: date, month: month, hour: hour, note: note,
         route: page.url, future: page.url.start_with?('/qifa-talk/upcoming/'), group: group,
         place: pair(fields['location']), host: fields['host'].to_s, kind: pair(kind),
         image: poster ? image : '', refs: refs, copy: lines.map { |line| pair(line) } }

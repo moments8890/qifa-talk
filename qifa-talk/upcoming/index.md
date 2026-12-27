@@ -18,7 +18,7 @@ permalink: /upcoming/
 <a href="{{ event.url | locale_url }}" class="card-btn" style="padding:16px 20px;">
   <div style="font-weight:700;color:#3730a3;font-size:1rem;margin-bottom:6px;">{{ event.title }}</div>
   <div style="font-size:0.875rem;color:#6b7280;">
-    <span>📅 {{ event.event_date }}</span>
+    <span>📅 {{ event.event_date | default: event.event_time }}</span>
     &nbsp;·&nbsp;
     <span>📍 {{ event.location }}</span>
   </div>

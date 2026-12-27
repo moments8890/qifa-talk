@@ -7,6 +7,17 @@ data = File.read("#{root}/assets/newspaper/events.js")
 events = JSON.parse(data.split("events: ", 2).last.split(",\n  donation:", 2).first)
 expected = Dir["#{root}/qifa-talk/{past,upcoming}/*.html"].map { |p| p.delete_prefix(root) }
 routes = events.map { |e| URI::DEFAULT_PARSER.unescape(e.fetch('route')) }
+# Verify an old bookmark goes to the same topic in both languages.
+expected.delete_if do |path|
+  next false unless File.read(root + path).include?('http-equiv="refresh"')
+  game = events.find { |e| e['name'].first == '游戏人间' }
+  abort "Unexpected redirect #{path}" unless path == '/qifa-talk/past/071.html' && game
+  ['', '/en'].each do |prefix|
+    html = File.read(root + prefix + path)
+    abort "Wrong redirect #{path}" unless html.include?(%Q(content="0;url=#{prefix}#{game['route']}"))
+  end
+  true
+end
 abort 'Newspaper list differs from published events' unless routes.sort == expected.sort
 abort 'Check the donation link' unless data.include?(YAML.load_file('_config.yml').fetch('donation_url'))
 pages = {'/' => 'top', '/about/' => 'about', '/past/' => 'past', '/upcoming/' => 'upcoming'}

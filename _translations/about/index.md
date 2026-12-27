@@ -6,7 +6,7 @@ Qifa Talk is a nonprofit conversation group founded by members of Seattle's Chin
 
 Our online and in-person gatherings cover philosophy, society, science, culture, history, technology, and more. We encourage everyone to express their views freely, listen carefully, and discuss ideas with attention to facts, logic, and mutual respect. We value asking questions, reflecting, and understanding one another more than finding a single correct answer. We welcome both common ground and constructive disagreement: encounters between different perspectives can lead to new understanding.
 
-One of our inspirations is the iQIYI debate show *Qi Pa Shuo*, which approaches contemporary questions with humor and makes critical thinking engaging. We hope to bring that spirit to Seattle's Chinese community, connecting curious people who think independently and care about public life. Together, we are building a community that keeps learning, discussing freely, and inspiring one another.
+One of our inspirations is the iQIYI debate show *[Qi Pa Shuo](https://zh.wikipedia.org/wiki/%E5%A5%87%E8%91%A9%E8%AF%B4)*, which approaches contemporary questions with humor and makes critical thinking engaging. We hope to bring that spirit to Seattle's Chinese community, connecting curious people who think independently and care about public life. Together, we are building a community that keeps learning, discussing freely, and inspiring one another.
 
 We believe meaningful conversations help us see a wider world.
 

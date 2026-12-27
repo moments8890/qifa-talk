@@ -75,7 +75,7 @@ permalink: /
       <div style="display:flex;flex-direction:column;gap:6px;">
         {% if event.event_date %}
         <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#6b7280;">
-          <span>📅</span><span>{{ event.event_date }}</span>
+          <span>📅</span><span>{{ event.event_date | default: event.event_time }}</span>
         </div>
         {% endif %}
         {% if event.location %}
@@ -120,7 +120,7 @@ permalink: /
   {% unless event_week == selected_week %}
   <a href="{{ event.url | locale_url }}" class="card-btn" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;">
     <span class="card-title" style="margin-bottom:0;">{{ event.title }}</span>
-    <span style="font-size:0.8rem;color:#9ca3af;white-space:nowrap;margin-left:12px;">{{ event.event_date }}</span>
+    <span style="font-size:0.8rem;color:#9ca3af;white-space:nowrap;margin-left:12px;">{{ event.event_date | default: event.event_time }}</span>
   </a>
   {% endunless %}
   {% endfor %}
