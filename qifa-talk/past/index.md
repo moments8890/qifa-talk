@@ -7,6 +7,7 @@ permalink: /past/
 # 📅 往期活动
 
 {% assign past_events = site.pages | where: "parent", "往期活动" | sort: "nav_order" | reverse %}
+{% assign past_events = past_events | where: "lang", page.lang %}
 
 > 截至目前，我们已举办 **{{ past_events.size }} 场**精彩活动。
 

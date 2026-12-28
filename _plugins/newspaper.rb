@@ -29,10 +29,10 @@ module QifaTalk
       game = records.find { |entry| entry[:name].first == '游戏人间' }
       return if !game || @routes.key?(previous)
 
-      ['', '/en'].each do |locale|
+      { '' => '游戏人间', '/en' => 'Life as a Game', '/zh-hant' => '遊戲人間' }.each do |locale, label|
         url = "#{site.baseurl}#{locale}#{game[:route]}"
         redirect = Jekyll::PageWithoutAFile.new(site, site.source, "#{locale}/qifa-talk/past".delete_prefix('/'), '071.html')
-        redirect.content = %(<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=#{url}"><a href="#{url}">#{locale.empty? ? '游戏人间' : 'Life as a Game'}</a>)
+        redirect.content = %(<meta charset="utf-8"><meta http-equiv="refresh" content="0;url=#{url}"><a href="#{url}">#{label}</a>)
         site.pages << redirect
       end
     end

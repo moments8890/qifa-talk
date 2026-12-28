@@ -21,10 +21,10 @@ module QifaTalk
 
     def locale_url(path)
       site = @context.registers[:site]
-      english = @context.registers[:page]['lang'] == 'en'
+      prefix = { 'en' => '/en', 'zh-Hant' => '/zh-hant' }[@context.registers[:page]['lang']]
       value = path.to_s
-      if english && value.start_with?('/') && !value.start_with?('/assets/', '/en/')
-        value = "/en#{value}"
+      if prefix && value.start_with?('/') && !value.start_with?('/assets/', '/en/', '/zh-hant/', '//')
+        value = "#{prefix}#{value}"
       end
       "#{site.baseurl}#{value}"
     end
@@ -52,6 +52,13 @@ module QifaTalk
         original.data['lang'] = 'zh'
         original.data['chinese_url'] = original.url
         original.data['english_url'] = "/en#{original.url}"
+        original.data['traditional_url'] = "/zh-hant#{original.url}"
+        traditional = Jekyll::PageWithoutAFile.new(site, site.source, "zh-hant/#{original.dir}", original.name)
+        traditional.content = original.content
+        traditional.data = original.data.merge('lang' => 'zh-Hant', 'permalink' => original.data['traditional_url'])
+        traditional.data.delete('notion_sync_managed')
+        site.pages << traditional
+
         page = Jekyll::PageWithoutAFile.new(site, site.source, "en/#{original.dir}", original.name)
         page.content = translator.translate(original.content)
         page.data = original.data.dup

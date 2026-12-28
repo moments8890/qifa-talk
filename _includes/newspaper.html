@@ -1,13 +1,15 @@
 {% if page.newspaper %}
+  {% assign scripts = '/assets/newspaper/' %}
+  {% if page.lang == 'zh-Hant' %}{% assign scripts = '/assets/newspaper/zh-hant/' %}{% endif %}
   <link rel="stylesheet" href="{{ '/assets/newspaper/type.css' | relative_url }}">
   <link rel="stylesheet" id="paper-style" href="{{ '/assets/newspaper/edition.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <script>
     document.documentElement.classList.add('loading-paper');
     window.setTimeout(() => document.documentElement.classList.remove('loading-paper'), 3500);
   </script>
-  <script defer src="{{ '/assets/newspaper/events.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script defer src="{{ scripts | append: 'events.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script defer id="edition" data-page="{{ page.newspaper | escape }}" data-base="{{ site.baseurl | escape }}"
-          src="{{ '/assets/newspaper/edition.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+          src="{{ scripts | append: 'edition.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% else %}
   <script src="https://cdn.tailwindcss.com"></script>
 {% endif %}

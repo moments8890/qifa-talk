@@ -743,13 +743,13 @@ html[lang=en] .endnote{display:none}
 
 /* Keep both lines of the editorial statement visible on phones. */
 .voice .statement strong{letter-spacing:.055em;font-family:var(--song);font-weight:900}
-html[lang=zh-CN] .voice .statement p{font:500 clamp(13px,1.13vw,16px)/1.5 var(--sans);letter-spacing:.095em;margin-top:.58em}
+html:lang(zh) .voice .statement p{font:500 clamp(13px,1.13vw,16px)/1.5 var(--sans);letter-spacing:.095em;margin-top:.58em}
 .voice .statement strong{line-height:1.38}
 .story-column .founding{font:900 clamp(24px,2.75vw,40px)/1.48 var(--song);color:var(--words);text-wrap:balance;margin-bottom:.65em}
 html[lang=en] .story-column .founding{font-size:clamp(22px,2.5vw,34px)}
 @media(max-width:519px){
  .voice .statement strong{font-size:clamp(16px,4.55vw,21px);line-height:1.4;margin-top:2.1vw}
- html[lang=zh-CN] .voice .statement p{font-size:clamp(12px,3.4vw,16px);letter-spacing:.065em;margin-top:.48em}
+ html:lang(zh) .voice .statement p{font-size:clamp(12px,3.4vw,16px);letter-spacing:.065em;margin-top:.48em}
 }
 @media(min-width:520px) and (max-width:720px){
  .voice .flag{padding-inline:3%}
@@ -757,7 +757,7 @@ html[lang=en] .story-column .founding{font-size:clamp(22px,2.5vw,34px)}
  .voice .signature .mastname>span{font-size:7.1vw}
  .voice .statement{padding-left:2.5vw}
  .voice .statement strong{letter-spacing:.02em;font-size:2.6vw}
- html[lang=zh-CN] .voice .statement p{font-size:clamp(12px,2.02vw,14px);letter-spacing:.025em}
+ html:lang(zh) .voice .statement p{font-size:clamp(12px,2.02vw,14px);letter-spacing:.025em}
 }
 html[lang=en] .voice .statement{text-wrap:balance}
 html[lang=en] .voice .statement p{text-wrap:balance}
@@ -826,7 +826,14 @@ body[data-toner=classic] #issue{padding:16px 0}
 }
 .voice .pressline nav a[aria-current]{color:var(--lit)}
 .pressline .tools{order:2;gap:clamp(14px,1.4vw,22px)}
-.pressline .tools a{font:500 14px/1.4 var(--sans);letter-spacing:.045em}
+.pressline .tools a{font:500 14px/1.4 var(--sans);letter-spacing:.045em;gap:0;white-space:nowrap}
+@media(max-width:820px){
+ .pressline .tools a[hreflang] span{display:none}
+}
+@media(max-width:365px){
+ .voice .pressline .tools{gap:3px}
+ .voice .pressline .tools .support{gap:4px}
+}
 .pressline .tools .support{gap:8px;font-size:clamp(14px,1.05vw,15px);letter-spacing:.035em}
 .pressline .tools:before{content:'';order:1;height:1.1em;width:1px;background:currentColor;opacity:.32}
 .pressline .tools .support{order:2}
@@ -1444,3 +1451,16 @@ dialog .textlink{
  .voice .feature .art .poster,.voice .issue-art{width:min(100% - 8px,410px);margin-inline:auto}
  .voice .feature .art figcaption{width:min(100%,418px);justify-self:center;margin:6px 0 12px}
 }
+
+/* The original brush font covers only the simplified masthead. */
+@font-face{
+ font-family:QifaBrushTC;src:url('masthead-tc.woff2') format('woff2');
+ font-style:normal;font-weight:400;font-display:swap;unicode-range:U+555F,U+767C,U+8AAA
+}
+html:lang(zh-Hant) body{
+ --brush:QifaBrushTC,"Kaiti TC",BiauKai,serif;
+ --prose:Georgia,"Songti TC","Noto Serif CJK TC","PMingLiU",serif;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",Arial,sans-serif
+}
+html:lang(zh-Hant) .voice .mastname>span{-webkit-text-stroke:.012em}
+html:lang(zh-Hant) .voice .mastname .stamp{-webkit-text-stroke:0}

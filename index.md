@@ -47,6 +47,7 @@ permalink: /
 </style>
 
 {% assign all_upcoming = site.pages | where: "parent", "即将开始" | sort: "nav_order" %}
+{% assign all_upcoming = all_upcoming | where: "lang", page.lang %}
 {% assign first_upcoming = all_upcoming | first %}
 {% capture selected_week %}{% include event-week.html date=first_upcoming.event_date %}{% endcapture %}
 {% assign selected_week = selected_week | strip %}

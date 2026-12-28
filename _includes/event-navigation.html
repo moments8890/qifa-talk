@@ -1,5 +1,6 @@
 {% if page.nav_order and page.parent %}
   {% assign event_list = site.pages | where: "parent", page.parent | sort: "nav_order" %}
+  {% assign event_list = event_list | where: "lang", page.lang %}
   {% assign past_parent = '往期活动' | localize %}
   {% if page.parent == past_parent %}{% assign event_list = event_list | reverse %}{% endif %}
   {% assign previous_event = nil %}

@@ -11,6 +11,7 @@ permalink: /upcoming/
 ---
 
 {% assign upcoming_events = site.pages | where: "parent", "即将开始" | sort: "nav_order" %}
+{% assign upcoming_events = upcoming_events | where: "lang", page.lang %}
 
 {% if upcoming_events.size > 0 %}
 <div style="display:flex;flex-direction:column;gap:10px;margin-top:1rem;">

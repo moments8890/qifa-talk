@@ -2,7 +2,9 @@
 'use strict';
 if(!window.qifaEdition || !document.getElementById('paper-style')?.sheet)return;
 const {page:pageKey,base}=document.getElementById('edition').dataset;
-const en=Number(document.documentElement.lang==='en');
+const lang=document.documentElement.lang;
+const en=Number(lang==='en');
+const dateLocale=lang==='zh-Hant'?'zh-TW':en?'en-US':'zh-CN';
 const {events:records, donation:zeffy}=window.qifaEdition;
 const byId=Object.fromEntries(records.map(e=>[e.id,e]));
 const scheduleEvents=records.filter(e=>e.future).sort((a,b)=>
@@ -19,11 +21,11 @@ const issue=pageKey.startsWith('issue-')?byId[pageKey.slice(6)]:null;
 if(!issue&&!Object.hasOwn(routes,pageKey))return;
 const section=issue?(issue.future?'upcoming':'past'):pageKey;
 let theme='all',query='',limit=archivePage,sort='pick';
-const local=(path,english=en)=>base+(english?'/en':'')+path;
-function link(key,english=en){
+const local=path=>base+(en?'/en':lang==='zh-Hant'?'/zh-hant':'')+path;
+function link(key){
  const [page,anchor]=key.split('/');
  const path=page===pageKey&&issue?issue.route:routes[page];
- return local(path,english)+(anchor?'#'+anchor:'');
+ return local(path)+(anchor?'#'+anchor:'');
 }
 const revision=new URL(document.getElementById('edition').src).search;
 const asset=name=>base+'/assets/images/'+encodeURIComponent(name)+(name.endsWith('.jpg')?revision:'');
@@ -39,10 +41,10 @@ const act=(id,label,cls='')=>`<button class="${cls}" data-do="${id}">${label}</b
 
 const kinds={all:['全部','All'],debate:['辩论','Debate'],talk:['分享与讨论','Talks'],walk:['体验','Outings'],film:['电影','Films']};
 const tag=e=>kinds[e.group][en];
-const weekday=date=>new Date(date+'T12:00:00').toLocaleDateString(t('zh-CN','en-US'),{weekday:'short'});
-const pretty=e=>new Date(e.date+'T12:00:00').toLocaleDateString(t('zh-CN','en-US'),{month:'long',day:'numeric',year:'numeric'});
+const weekday=date=>new Date(date+'T12:00:00').toLocaleDateString(dateLocale,{weekday:'short'});
+const pretty=e=>new Date(e.date+'T12:00:00').toLocaleDateString(dateLocale,{month:'long',day:'numeric',year:'numeric'});
 const eventDate=(e,front=false)=>{
- const short=new Date(e.date+'T12:00:00').toLocaleDateString(t('zh-CN','en-US'),{year:'numeric',month:'numeric',day:'numeric'});
+ const short=new Date(e.date+'T12:00:00').toLocaleDateString(dateLocale,{year:'numeric',month:'numeric',day:'numeric'});
  const compactDate=front?`<b>${e.date.slice(5).replace('-','.')}</b>${weekday(e.date)}${e.hour?' '+esc(e.hour):''}`:short;
  return `<time datetime="${e.date}"><span>${pretty(e)}${front?' · '+weekday(e.date):''}</span><span class="${front?'month-day':'short-date'}">${compactDate}</span>${front?'':' · '+weekday(e.date)}</time>`;
 };
@@ -51,7 +53,7 @@ const venue=e=>esc(e.place[en]);
 
 const art=e=>e.image?`<img data-img="${e.image}" alt="${title(e)}" decoding="async">`:`<div class="typecover"><small>QIFA TALK　/　${e.id}</small><strong>${title(e)}</strong><span>${tag(e)}</span></div>`;
 const poster=e=>!e.image?art(e):`<button class="poster" data-do="zoom:${e.id}" aria-label="${t('放大海报','View poster')}">${art(e)}${cut('expand')}</button>`;
-const monthName=key=>new Date(key+'-01T12:00:00').toLocaleDateString(t('zh-CN','en-US'),{month:'long',year:'numeric'});
+const monthName=key=>new Date(key+'-01T12:00:00').toLocaleDateString(dateLocale,{month:'long',year:'numeric'});
 const pen=`<svg viewBox="0 0 234 120" preserveAspectRatio="none" aria-hidden="true" class="inkloop">
  <path d="M186 10C139 3 9 3 6 61C3 109 59 114 153 110C214 108 231 93 229 51C226 8 187 2 79 10" stroke-width="3.6"/>
  <path d="M120 6C42 5 2 22 8 73C15 118 93 118 180 105C225 100 236 78 226 37C217 4 149 2 89 10" stroke-width="1.4"/>
@@ -120,7 +122,7 @@ function matchingIssues(){
  const search=query.trim().toLowerCase()
  const sorted=sort==='pick'?[...curated.map(id=>byId[id]),...archive.filter(e=>!curated.includes(e.id))]:archive
  const hits=sorted.filter(e=>e&&!e.future&&(theme==='all'||e.group===theme)&&
-  [e.id,...e.name,...e.place].join(' ').toLowerCase().includes(search))
+  [e.id,...e.name,...e.place,window.qifaEdition.aliases?.[e.id]].join(' ').toLowerCase().includes(search))
  const exact=hits.find(e=>e.id.toLowerCase()===search)
  return exact?[exact]:hits
 }
@@ -552,16 +554,21 @@ function arrow(out=false){
  return `<svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${out?'M5 19 19 5M6 5h13v13':'M3 12h17m-6-6 6 6-6 6'}"/></svg>`
 }
 const support=(foot=false)=>`<button class="support" data-do="support">${cut('heart')}${foot?t('捐款支持','Donate'):t('支持我们','Donate')}</button>`;
+const languageLinks=[...document.querySelectorAll('.language-switch a:not([aria-current])')].map(a=>{
+ const label=a.getAttribute('aria-label');
+ const suffix=a.lang==='en'?'':'<span>中文</span>';
+ return `<a lang="${a.lang}" hreflang="${a.hreflang}" href="${esc(a.getAttribute('href'))}" aria-label="${label}" title="${label}">${a.textContent}${suffix}</a>`;
+}).join('');
 function mast(){
  const labels=routeLabels()
  return `<header class="masthead">
    <div class="nameplate">
     <a class="society" href="${link('top')}" aria-label="${t('启发说首页','Qifa Talk home')}"><img width="64" height="64" data-img="qifa-talk-logo.png" alt="${t('启发说标志','Qifa Talk logo')}"><span lang="en">QIFA TALK</span></a>
-    <a class="mastname" href="${link('top')}" aria-label="${t('启发说','Qifa Talk')}"><span lang="zh-CN">启发说<i class="stamp" aria-hidden="true">西雅图</i></span></a>
+    <a class="mastname" href="${link('top')}" aria-label="${t('启发说','Qifa Talk')}"><span lang="${en?'zh-CN':lang}">启发说<i class="stamp" aria-hidden="true">西雅图</i></span></a>
     <div class="community-name">${t('有质量的对话，<span>能让人看见更广阔的世界</span>','Meaningful conversations <span>help us see a wider world.</span>')}</div>
    </div>
    <div class="pressline">
-    <div class="tools"><a href="${link(aboutSection()||pageKey,!en)}" aria-label="${t('English','中文')}">${t('EN','中文')}</a>${support()}</div>
+    <div class="tools">${languageLinks}${support()}</div>
     <nav aria-label="${t('主导航','Main navigation')}">${Object.keys(routes).map(k=>`<a href="${link(k)}" ${section===k?'aria-current="page"':''}><span>${labels[k]}</span></a>`).join('')}</nav>
    </div>
  </header>`
@@ -607,7 +614,7 @@ function futureIndex(featured){
 function alertText(e){
  if(!e.note)return ''
  if(!e.date)return esc(e.note[en])
- const day=new Date(e.date+'T12:00:00').toLocaleDateString(t('zh-CN','en-US'),{year:'numeric',month:'short',day:'numeric'})
+ const day=new Date(e.date+'T12:00:00').toLocaleDateString(dateLocale,{year:'numeric',month:'short',day:'numeric'})
  return t('以文字为准','Use the listing')+' · '+day+' · '+venue(e)
 }
 
@@ -710,7 +717,7 @@ function joinGuide(){
  </section>`
 }
 
-// Support bookmarked #join links in both languages.
+// Support bookmarked #join links in all languages.
 function aboutSection(){
  if(pageKey!=='about')return '';
  if(location.hash==='#wechat')return 'about/wechat';
@@ -719,11 +726,12 @@ function aboutSection(){
 }
 function scrollToSection(){
  const part=aboutSection()
- const language=$('.tools a')
- const targetUrl=new URL(link(part||pageKey,!en),location.origin)
- targetUrl.search=location.search
- targetUrl.hash=location.hash
- language.href=targetUrl.href
+ app.querySelectorAll('.tools a[hreflang]').forEach(language=>{
+  const targetUrl=new URL(language.href)
+  targetUrl.search=location.search
+  targetUrl.hash=location.hash
+  language.href=targetUrl.href
+ })
  if(!part)return
  const target=$(part==='about/wechat'?'#wechat':'#join-title')
  target.focus({preventScroll:true})
@@ -765,7 +773,6 @@ function mount(){
  const length=e?[...e.name[en]].reduce((n,c)=>n+(/[a-zA-Z\d ]/.test(c)?.57:1),0):0
  const bucket=length<7?'short':length<=14?'medium':length<=23?'long':'extended'
  const views={top:()=>home(current),upcoming,past:shelf,about}
- document.documentElement.lang=en?'en':'zh-CN'
  document.title=(issue?issue.name[en]:routeLabels()[section])+' · '+t('启发说','Qifa Talk')
  const markup=issue?issuePage(issue):views[pageKey]()
  if(pane.open)pane.close()

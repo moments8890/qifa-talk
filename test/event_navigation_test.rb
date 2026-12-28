@@ -3,7 +3,7 @@ require 'cgi'
 
 root = File.expand_path('../_site', __dir__)
 checked = 0
-%w[upcoming past en/upcoming en/past].each do |list_path|
+%w[upcoming past en/upcoming en/past zh-hant/upcoming zh-hant/past].each do |list_path|
   list = File.read(File.join(root, list_path, 'index.html'))
   urls = list.scan(/<a href="([^"]+)" class="card-btn"/).flatten
   urls.each_with_index do |url, index|
@@ -21,6 +21,7 @@ checked = 0
       abort "Missing neighboring title on #{url}" unless CGI.unescapeHTML(event).include?(title)
     end
     label = list_path.start_with?('en/') ? 'Event Navigation' : '活动导航'
+    label = '活動導航' if list_path.start_with?('zh-hant/')
     if previous || following
       abort "Wrong navigation language on #{url}" unless event.include?("aria-label=\"#{label}\"")
     else
