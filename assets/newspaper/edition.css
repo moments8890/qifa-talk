@@ -1452,12 +1452,23 @@ dialog .textlink{
  .voice .feature .art figcaption{width:min(100%,418px);justify-self:center;margin:6px 0 12px}
 }
 
-/* The original brush font covers only the simplified masthead. */
+/* Noto Serif TC Black (Fontsource 6.0.0, SIL OFL). Keep current headlines
+   in the small first file and load the rest of the TC set only as needed. */
+@font-face{
+ font-family:QifaHeadlineTC;src:url('serif-tc-headlines.woff2') format('woff2');
+ font-style:normal;font-weight:900;font-display:swap
+}
+@font-face{
+ font-family:QifaExtendedTC;src:url('serif-tc-extended.woff2') format('woff2');
+ font-style:normal;font-weight:900;font-display:swap;unicode-range:U+3400-9FFF
+}
+
 @font-face{
  font-family:QifaBrushTC;src:url('masthead-tc.woff2') format('woff2');
  font-style:normal;font-weight:400;font-display:swap;unicode-range:U+555F,U+767C,U+8AAA
 }
 html:lang(zh-Hant) body{
+ --song:QifaHeadlineTC,Georgia,QifaExtendedTC,"Noto Serif CJK TC","Songti TC","PMingLiU",serif;
  --brush:QifaBrushTC,"Kaiti TC",BiauKai,serif;
  --prose:Georgia,"Songti TC","Noto Serif CJK TC","PMingLiU",serif;
  --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",Arial,sans-serif
